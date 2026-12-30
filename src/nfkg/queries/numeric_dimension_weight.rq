@@ -1,0 +1,38 @@
+# Weighted score of one numeric HSI dimension (Elevation, Slope, distances).
+#
+# Bindings supplied by the caller (rdflib initBindings / VALUES):
+#   ?dimTitle        e.g. "Elevation"@en   (dcterms:title of the concept scheme)
+#   ?valueProperty   e.g. gn:elevation     (layer value attached to each cell)
+#   ?weightProperty  e.g. sc:totalElevationWeight
+#
+# score = (bin weight / 100) * (dimension weight / 100)
+# Bins are half-open [min, max) with the last bin closed; values outside the
+# thesaurus range are clamped to the first/last bin.  This fixes the original
+# ">= min && <= max" filter, which double counted values on a bin boundary.
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+PREFIX sc:      <https://sensingclues.poolparty.biz/>
+
+CONSTRUCT { ?cell ?weightProperty ?score }
+WHERE {
+  ?scheme dcterms:title ?dimTitle ;
+          sc:weight     ?schemeWeight .
+  {
+    SELECT ?scheme (MIN(xsd:double(?mn)) AS ?lo) (MAX(xsd:double(?mx)) AS ?hi)
+    WHERE { ?b skos:topConceptOf ?scheme ; sc:min ?mn ; sc:max ?mx . }
+    GROUP BY ?scheme
+  }
+  ?cell ?valueProperty ?raw .
+  BIND (xsd:double(?raw) AS ?v0)
+  BIND (IF(?v0 < ?lo, ?lo, IF(?v0 > ?hi, ?hi, ?v0)) AS ?value)
+
+  ?bin skos:topConceptOf ?scheme ;
+       sc:min    ?min ;
+       sc:max    ?max ;
+       sc:weight ?binWeight .
+  FILTER (?value >= xsd:double(?min) &&
+          (?value < xsd:double(?max) || (?value = ?hi && xsd:double(?max) = ?hi)))
+
+  BIND ((xsd:double(?binWeight) / 100) * (xsd:double(?schemeWeight) / 100) AS ?score)
+}

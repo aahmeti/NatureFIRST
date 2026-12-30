@@ -1,0 +1,8 @@
+rdflib
+sparqlwrapper
+certifi
+requests
+rasterio
+matplotlib
+pyproj
+folium

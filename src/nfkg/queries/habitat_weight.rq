@@ -1,0 +1,52 @@
+# Area-weighted habitat score of each cell.
+#
+#   S_hab(c) = W_hab * sum_k a_{c,k} w_k / sum_k a_{c,k}
+#
+# where a_{c,k} is the area fraction of habitat class k in cell c
+# (sc:habitatCover / sc:habitatClass / sc:coverFraction, written by the
+# pipeline) and w_k the class weight of the "Habitat classes" thesaurus. Classes
+# without a weight in the thesaurus drop out of both sums, exactly as in
+# CategoricalCoverage.weighted_score, so SPARQL and NumPy give the same value.
+#
+# Cells that carry only a habitat code (gn:habitatCode, e.g. point data or graphs
+# written before cover nodes existed) are treated as fully covered by that class.
+# EUNIS codes of any level are reduced to level 2 ("G3.1" -> "G3") and matched
+# against concepts labelled "G3 - Coniferous woodland".
+#
+# Fix w.r.t. the original query: the dimension weight is read from the concept
+# *scheme* (?scheme sc:weight); previously both factors were bound to the
+# concept's own sc:weight, i.e. the class weight was squared.
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+PREFIX sc:      <https://sensingclues.poolparty.biz/>
+PREFIX gn:      <http://www.geonames.org/ontology#>
+
+CONSTRUCT { ?cell sc:totalHabitatWeight ?score }
+WHERE {
+  {
+    SELECT ?cell (SUM(?a * ?w) / SUM(?a) AS ?wHab)
+    WHERE {
+      {
+        ?cell sc:habitatCover ?cover .
+        ?cover sc:habitatClass ?code ; sc:coverFraction ?frac .
+        BIND (xsd:double(?frac) AS ?a)
+      } UNION {
+        ?cell gn:habitatCode ?code .
+        FILTER NOT EXISTS { ?cell sc:habitatCover ?anyCover }
+        BIND (1.0 AS ?a)
+      }
+      BIND (UCASE(SUBSTR(STR(?code), 1, 2)) AS ?l2)
+      ?classScheme dcterms:title "Habitat classes"@en .
+      ?cls skos:topConceptOf ?classScheme ;
+           skos:prefLabel    ?label ;
+           sc:weight         ?clsWeight .
+      FILTER (STRBEFORE(STR(?label), " - ") = ?l2)
+      BIND (xsd:double(?clsWeight) / 100 AS ?w)
+    }
+    GROUP BY ?cell
+  }
+  ?scheme dcterms:title "Habitat classes"@en ;
+          sc:weight ?schemeWeight .
+  BIND (?wHab * (xsd:double(?schemeWeight) / 100) AS ?score)
+}

@@ -1,0 +1,14 @@
+# Total HSI of each cell = sum of the weighted dimension scores (Def. HSI_total).
+#
+# All three layers are required: a cell missing a layer gets no total rather
+# than a silently lower one (the original query defaulted a missing habitat
+# score to 0, which made "outside the habitat map" look like "bad habitat").
+PREFIX sc: <https://sensingclues.poolparty.biz/>
+
+CONSTRUCT { ?cell sc:totalWeight ?total }
+WHERE {
+  ?cell sc:totalElevationWeight ?e ;
+        sc:totalSlopeWeight     ?s ;
+        sc:totalHabitatWeight   ?h .
+  BIND (?e + ?s + ?h AS ?total)
+}

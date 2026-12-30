@@ -1,0 +1,17 @@
+# Top-5 habitats (by summed % cover) of Natura 2000 sites near ROSCI0124
+# (Maramures Mountains Natural Park). SPARQL-star; Listing 1 of the paper.
+# Endpoint: https://sensingclues.poolparty.biz/PoolParty/sparql/Natura2000Site
+PREFIX geonames: <https://www.geonames.org/ontology#>
+PREFIX site:     <https://sensingclues.poolparty.biz/SiteOntology/>
+PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
+PREFIX :         <https://sensingclues.poolparty.biz/Natura2000Site/>
+
+SELECT ?label (SUM(?fPerc) AS ?sum) (GROUP_CONCAT(?percentage) AS ?cnt)
+WHERE {
+  :ROSCI0124 geonames:nearby ?sites .
+  << ?sites site:siteHasHabitat ?label >> site:percentageCover ?percentage .
+  BIND (xsd:float(?percentage) AS ?fPerc)
+}
+GROUP BY ?label
+ORDER BY DESC(?sum)
+LIMIT 5

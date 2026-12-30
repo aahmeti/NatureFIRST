@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nfkg"
+version = "0.2.0"
+description = "Nature FIRST knowledge-graph data architecture: habitat suitability (HSI) from aligned map layers and brown bear movement simulation"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Albin Ahmeti" },
+  { name = "Robert David" },
+  { name = "Artem Revenko" },
+  { name = "Jan-Kees Schakel" },
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "rdflib>=7.0",
+  "rasterio>=1.3",
+  "affine>=2.4",
+  "shapely>=2.0",
+  "pyproj>=3.5",
+  "matplotlib>=3.7",
+  "requests>=2.31",
+]
+
+[project.urls]
+Repository = "https://github.com/aahmeti/NatureFIRST"
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov"]
+
+[project.scripts]
+nfkg = "nfkg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nfkg = ["queries/*.rq", "queries/*.ru"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

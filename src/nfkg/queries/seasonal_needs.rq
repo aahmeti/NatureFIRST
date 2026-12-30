@@ -1,0 +1,28 @@
+# Seasonal food availability and seasonal needs of the brown bear
+# (Ecological Knowledge Model, Listing 3 in the paper). SPARQL-star: the season
+# is kept as an annotation of each statement, so results for several seasons
+# can be stored together.
+# Endpoint: https://sensingclues.poolparty.biz/PoolParty/sparql/EcologicalKnowledgeModel
+# concept:76 = Ursus arctos, concept:6 = Seasons, concept:25 = Autumn
+# Returns all seasons; uncomment the VALUES line to restrict to given seasons.
+PREFIX concept: <https://sensingclues.poolparty.biz/EcologicalKnowledgeModel/>
+PREFIX onto:    <https://sensingclues.poolparty.biz/Ecological-Knowledge-Model-Custom-Ontology/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+
+CONSTRUCT {
+  << concept:76 onto:eatsMostly ?food >>  onto:inSeason ?season .
+  << concept:76 onto:hasNeeds   ?needs >> onto:inSeason ?season .
+}
+WHERE {
+  # VALUES ?season { concept:25 }  # uncomment to restrict to given season(s), e.g. autumn
+  concept:6 skos:narrower ?season .
+  {
+    concept:76 onto:eatsMostly ?food .
+    ?season    onto:isBestSeasonFor ?food .
+  }
+  UNION
+  {
+    concept:76 onto:hasNeeds ?needs .
+    ?needs     onto:prefersSeasonFor ?season .
+  }
+}
