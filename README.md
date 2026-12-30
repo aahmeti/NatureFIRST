@@ -11,12 +11,6 @@ of the Nature FIRST knowledge graph
 into a per-cell suitability surface (GeoTIFF + RDF), and simulates brown bear movement on
 it with an agent-based biased/correlated random walk.
 
-```
-GeoServer (WCS/WFS) ──► reference grid ──► HSI scores ──► RDF (N-Triples) + GeoTIFF ──► simulation
-  DEM, slope,           (one grid for      (SKOS thesaurus,    sc:totalWeight, sc:hsi       occupancy maps
-  EUNIS polygons         every layer)       NumPy == SPARQL)                               after 1/4/8 h
-```
-
 ## Overview
 
 ![Conceptual workflow of the data architecture](figures/architecture.png)
